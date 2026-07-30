@@ -3,8 +3,8 @@
 A Next-Generation Web-Based Hospital Management Platform featuring Real-Time Patient Queue Tracking, Cashless Insurance Processing, Dynamic Resource Allocation, and Automated Doctor Approvals.
 
 ---
-https://hospital-management-system-n5sp.onrender.com/
----------------------------------------------------------------------------------
+Live Link: https://hospital-management-system-n5sp.onrender.com/
+_______________________________________________________________________
 ## 🛠 Tech Stack
 
 ### Frontend Framework & UI Design
