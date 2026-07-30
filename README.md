@@ -4,7 +4,7 @@ A Next-Generation Web-Based Hospital Management Platform featuring Real-Time Pat
 
 ---
 https://hospital-management-system-n5sp.onrender.com/
----
+---------------------------------------------------------------------------------
 ## 🛠 Tech Stack
 
 ### Frontend Framework & UI Design
