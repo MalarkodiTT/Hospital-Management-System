@@ -59,6 +59,37 @@ seedResources();
 
 // --- API ENDPOINTS ---
 
+
+// Save Prescription API Route
+app.post('/api/prescriptions', async (req, res) => {
+  try {
+    const { patientName, doctorName, medicines, notes } = req.body;
+    
+    const newPrescription = new Prescription({
+      patientName,
+      doctorName,
+      medicines,
+      notes
+    });
+
+    await newPrescription.save();
+    res.status(201).json({ message: 'Prescription Saved Successfully!' });
+  } catch (err) {
+    console.error('Prescription Save Error:', err);
+    res.status(500).json({ message: 'Failed to save prescription', error: err.message });
+  }
+});
+
+// Get All Prescriptions API Route (Patient fetch panna)
+app.get('/api/prescriptions', async (req, res) => {
+  try {
+    const prescriptions = await Prescription.find().sort({ date: -1 });
+    res.json(prescriptions);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Auth
 app.post('/api/auth/register', async (req, res) => {
   try {
