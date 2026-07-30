@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthCare+ | Smart Hospital System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-dark: #070a12;
+      --card-bg: rgba(20, 29, 47, 0.8);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --accent-cyan: #00f2fe;
+      --accent-blue: #4facfe;
+      --accent-purple: #7f00ff;
+      --accent-danger: #ff0055;
+      --accent-warning: #ffb703;
+      --accent-success: #00e676;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: radial-gradient(circle at 15% 15%, #101d3b 0%, #070a12 100%); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+    .app-wrapper { display: flex; height: 100vh; width: 100vw; }
+
+    /* AUTH */
+    #auth-screen {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: radial-gradient(circle at 50% 30%, #172a52 0%, #070a12 90%);
+      z-index: 999; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .auth-card { background: rgba(18, 26, 43, 0.95); backdrop-filter: blur(20px); border: 1px solid var(--card-border); border-radius: 24px; width: 100%; max-width: 480px; padding: 2.5rem 2rem; }
+    .auth-tabs { display: flex; background: rgba(255, 255, 255, 0.05); padding: 4px; border-radius: 14px; margin: 1.5rem 0; }
+    .auth-tab-btn { flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-muted); font-weight: 700; cursor: pointer; border-radius: 10px; }
+    .auth-tab-btn.active { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: #000; }
+
+    /* SIDEBAR */
+    .sidebar { width: 280px; background: rgba(11, 17, 31, 0.9); border-right: 1px solid var(--card-border); display: flex; flex-direction: column; justify-content: space-between; padding: 1.5rem 1rem; }
+    .brand-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+    .brand-icon { width: 44px; height: 44px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #000; font-size: 1.4rem; }
+    .brand-title { font-size: 1.3rem; font-weight: 800; background: linear-gradient(90deg, #fff, var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn { display: flex; align-items: center; gap: 12px; padding: 11px 16px; background: transparent; border: 1px solid transparent; color: var(--text-muted); font-weight: 600; border-radius: 12px; cursor: pointer; width: 100%; text-align: left; }
+    .nav-btn.active { background: linear-gradient(135deg, rgba(0, 242, 254, 0.15), rgba(79, 172, 254, 0.15)); border: 1px solid rgba(0, 242, 254, 0.4); color: var(--accent-cyan); }
+
+    /* LAYOUT */
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 70px; background: rgba(11, 17, 31, 0.7); border-bottom: 1px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; }
+    .content-area { flex: 1; padding: 2rem; overflow-y: auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .glass-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+
+    .stat-box { display: flex; align-items: center; gap: 16px; }
+    .stat-icon { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .stat-val { font-size: 1.6rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.85rem; color: var(--text-muted); }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.2rem; }
+    .form-group label { font-size: 0.85rem; color: var(--text-muted); }
+    .form-control { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--card-border); padding: 12px; border-radius: 12px; color: #fff; outline: none; }
+    .form-control option { background: #101c38; }
+
+    .btn { padding: 12px 22px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); color: #000; }
+    .btn-danger { background: linear-gradient(135deg, var(--accent-danger), #ff416c); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, var(--accent-success), #00b0ff); color: #000; }
+    .btn-warning { background: linear-gradient(135deg, var(--accent-warning), #ff8c00); color: #000; }
+
+    .custom-table { width: 100%; border-collapse: collapse; }
+    .custom-table th, .custom-table td { padding: 14px; text-align: left; border-bottom: 1px solid var(--card-border); font-size: 0.9rem; }
+    .badge { padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+    .badge-emergency { background: rgba(255, 0, 85, 0.2); color: var(--accent-danger); border: 1px solid var(--accent-danger); }
+    .badge-normal { background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan); border: 1px solid var(--accent-cyan); }
+    .badge-calling { background: rgba(255, 183, 3, 0.25); color: var(--accent-warning); border: 1px solid var(--accent-warning); animation: pulse 1s infinite alternate; }
+
+    @keyframes pulse { from { opacity: 0.6; } to { opacity: 1; } }
+    #toast { position: fixed; bottom: 30px; right: 30px; background: var(--accent-cyan); color: #000; padding: 14px 24px; border-radius: 14px; font-weight: 700; display: none; z-index: 2000; }
+  </style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="brand-header" style="justify-content: center;">
+      <div class="brand-icon"><i class="fa-solid fa-hospital"></i></div>
+      <div class="brand-title">HealthCare+</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab-btn active" id="tabBtnLogin" onclick="toggleAuthMode('login')">Login</button>
+      <button class="auth-tab-btn" id="tabBtnRegister" onclick="toggleAuthMode('register')">Register Account</button>
+    </div>
+
+    <form id="authForm" onsubmit="handleAuth(event)">
+      <div class="form-group" id="nameGroup" style="display: none;">
+        <label>Full Name</label>
+        <input type="text" id="authName" class="form-control" placeholder="Ramesh Kumar">
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="authEmail" class="form-control" required placeholder="name@domain.com">
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="authPassword" class="form-control" required placeholder="••••••••">
+      </div>
+
+      <div class="form-group">
+        <label>Account Role</label>
+        <select id="authRole" class="form-control" onchange="toggleDoctorField(this.value)">
+          <option value="patient">👤 Patient Mode</option>
+          <option value="doctor">👨‍⚕️ Doctor Mode (Needs Admin Approval)</option>
+          <option value="admin">👨‍💼 Admin Mode</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="specGroup" style="display: none;">
+        <label>Specialization</label>
+        <select id="authSpec" class="form-control">
+          <option value="Cardiology">Cardiology</option>
+          <option value="Diabetology">Diabetology</option>
+          <option value="Orthopedics">Orthopedics</option>
+          <option value="Pediatrics">Pediatrics</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;" id="authSubmitBtn">Login</button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div class="app-wrapper">
+  <aside class="sidebar">
+    <div>
+      <div class="brand-header">
+        <div class="brand-icon"><i class="fa-solid fa-hospital"></i></div>
+        <div class="brand-title">HealthCare+</div>
+      </div>
+
+      <!-- PATIENT MENU -->
+      <div id="menu-patient">
+        <ul class="nav-list">
+          <li><button class="nav-btn active" onclick="showTab('tab-dashboard', this)"><i class="fa-solid fa-chart-pie"></i> Dashboard</button></li>
+          <li><button class="nav-btn" onclick="showTab('tab-book', this)"><i class="fa-solid fa-calendar-plus"></i> Book Appointment</button></li>
+          <li><button class="nav-btn" onclick="showTab('tab-queue', this)"><i class="fa-solid fa-users-rectangle"></i> Live Queue Tracker</button></li>
+          <li><button class="nav-btn" onclick="showTab('tab-insurance', this)"><i class="fa-solid fa-shield-halved"></i> Insurance Claim</button></li>
+          <li><button class="nav-btn" onclick="showTab('tab-feedback', this)"><i class="fa-solid fa-star"></i> Feedback & Rating</button></li>
+        </ul>
+      </div>
+
+      <!-- DOCTOR MENU -->
+      <div id="menu-doctor" style="display: none;">
+        <ul class="nav-list">
+          <li><button class="nav-btn active" onclick="showTab('tab-doc-queue', this)"><i class="fa-solid fa-user-clock"></i> Patient Appointments</button></li>
+          <li><button class="nav-btn" onclick="showTab('tab-doc-prescribe', this)"><i class="fa-solid fa-file-prescription"></i> Write Prescription</button></li>
+          <li><button class="nav-btn" onclick="showTab('tab-doc-pharmacy', this)"><i class="fa-solid fa-pills"></i> Pharmacy Stock</button></li>
+        </ul>
+      </div>
+
+      <!-- ADMIN MENU -->
+      <div id="menu-admin" style="display: none;">
+        <ul class="nav-list">
+          <li><button class="nav-btn active" onclick="showTab('tab-admin-analytics', this)"><i class="fa-solid fa-chart-line"></i> Revenue & Analytics</button></li>
+          <li><button class="nav-btn" onclick="showTab('tab-admin-resources', this)"><i class="fa-solid fa-sliders"></i> Resource Allocation</button></li>
+          <li><button class="nav-btn" onclick="showTab('tab-admin-doctors', this)"><i class="fa-solid fa-user-check"></i> Doctor Approvals</button></li>
+        </ul>
+      </div>
+    </div>
+
+    <button class="btn btn-danger" style="width: 100%; justify-content: center;" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div id="currentRoleLabel" style="color: var(--accent-cyan); font-weight: 700;">Patient Mode</div>
+      <div id="profile-name" style="font-weight: 700;">User</div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- PATIENT DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content active">
+        <h2>Hospital Overview</h2>
+        <div class="grid-4" style="margin-top: 1rem;">
+          <div class="glass-card stat-box">
+            <div class="stat-icon" style="background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan);"><i class="fa-solid fa-bed"></i></div>
+            <div><div class="stat-val" id="dashBeds">--</div><div class="stat-lbl">ICU Beds</div></div>
+          </div>
+          <div class="glass-card stat-box">
+            <div class="stat-icon" style="background: rgba(255, 0, 85, 0.15); color: var(--accent-danger);"><i class="fa-solid fa-droplet"></i></div>
+            <div><div class="stat-val" id="dashBlood">--</div><div class="stat-lbl">O- Blood Stock</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOOK APPOINTMENT -->
+      <section id="tab-book" class="tab-content">
+        <h2>Book Appointment</h2>
+        <div class="glass-card" style="max-width: 600px; margin-top: 1rem;">
+          <form onsubmit="handleBookAppt(event)">
+            <div class="form-group">
+              <label>Priority Category</label>
+              <select id="bookPriority" class="form-control">
+                <option value="Normal">Normal Queue</option>
+                <option value="Emergency">🚨 EMERGENCY</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Select Approved Doctor</label>
+              <select id="bookDoctor" class="form-control" required></select>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Date</label><input type="date" id="bookDate" class="form-control" required value="2026-08-01"></div>
+              <div class="form-group"><label>Slot</label><select id="bookSlot" class="form-control"><option>10:30 AM</option><option>02:30 PM</option></select></div>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;">Get Token</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- LIVE QUEUE TRACKER -->
+      <section id="tab-queue" class="tab-content">
+        <h2>Live Appointment Queue Tracker</h2>
+        <div class="glass-card" style="margin-top: 1rem;">
+          <table class="custom-table">
+            <thead><tr><th>Token #</th><th>Patient</th><th>Doctor</th><th>Priority</th><th>Status</th></tr></thead>
+            <tbody id="queueBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INSURANCE CLAIM -->
+      <section id="tab-insurance" class="tab-content">
+        <h2>Submit Cashless Insurance Claim</h2>
+        <div class="glass-card" style="max-width: 500px; margin-top: 1rem;">
+          <form onsubmit="handleClaim(event)">
+            <div class="form-group"><label>Provider</label><select id="claimProvider" class="form-control"><option>Star Health</option><option>HDFC ERGO</option></select></div>
+            <div class="form-group"><label>Policy Number</label><input type="text" id="claimPolicy" class="form-control" required placeholder="POL-88329"></div>
+            <div class="form-group"><label>Amount (₹)</label><input type="number" id="claimAmount" class="form-control" required placeholder="50000"></div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Submit Claim</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- FEEDBACK -->
+      <section id="tab-feedback" class="tab-content">
+        <h2>Doctor Rating & Feedback</h2>
+        <div class="glass-card" style="max-width: 500px; margin-top: 1rem;">
+          <form onsubmit="handleFeedback(event)">
+            <div class="form-group"><label>Doctor Name</label><input type="text" id="fbDoc" class="form-control" required placeholder="Dr. Arul Kumar"></div>
+            <div class="form-group"><label>Rating (1 to 5)</label><input type="number" id="fbRating" min="1" max="5" class="form-control" required value="5"></div>
+            <div class="form-group"><label>Comments</label><textarea id="fbComments" class="form-control" rows="3" required placeholder="Excellent experience"></textarea></div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Submit Ratings</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- DOCTOR: CALL PATIENT QUEUE -->
+      <section id="tab-doc-queue" class="tab-content">
+        <h2>Patient Queue - Consultation Panel</h2>
+        <div class="glass-card" style="margin-top: 1rem;">
+          <table class="custom-table">
+            <thead><tr><th>Token #</th><th>Patient</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="docQueueBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DOCTOR: WRITE PRESCRIPTION -->
+      <section id="tab-doc-prescribe" class="tab-content">
+        <h2>Write Digital Prescription</h2>
+        <div class="glass-card" style="max-width: 600px; margin-top: 1rem;">
+          <form onsubmit="handlePrescribe(event)">
+            <div class="form-group"><label>Patient Name</label><input type="text" id="prescPatient" class="form-control" required placeholder="Patient Full Name"></div>
+            <div class="form-group"><label>Medicines & Dosage</label><textarea id="prescMeds" class="form-control" rows="3" required placeholder="1. Paracetamol 650mg - 1-0-1 (3 Days)"></textarea></div>
+            <div class="form-group"><label>Special Notes</label><input type="text" id="prescNotes" class="form-control" placeholder="Take after food"></div>
+            <button type="submit" class="btn btn-success" style="width: 100%; justify-content: center;">Save Prescription</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- DOCTOR: PHARMACY STOCK -->
+      <section id="tab-doc-pharmacy" class="tab-content">
+        <h2>Pharmacy Medicine Stock Check</h2>
+        <div class="glass-card" style="margin-top: 1rem;">
+          <table class="custom-table">
+            <thead><tr><th>Medicine Name</th><th>Category</th><th>Stock Available</th></tr></thead>
+            <tbody id="docPharmacyBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ADMIN: REVENUE & ANALYTICS -->
+      <section id="tab-admin-analytics" class="tab-content">
+        <h2>Hospital Analytics & Revenue Overview</h2>
+        <div class="grid-4" style="margin-top: 1rem;">
+          <div class="glass-card stat-box">
+            <div class="stat-icon" style="background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan);"><i class="fa-solid fa-users"></i></div>
+            <div><div class="stat-val" id="analyticsPatients">0</div><div class="stat-lbl">Registered Patients</div></div>
+          </div>
+          <div class="glass-card stat-box">
+            <div class="stat-icon" style="background: rgba(0, 230, 118, 0.15); color: var(--accent-success);"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <div><div class="stat-val" id="analyticsRevenue">₹0</div><div class="stat-lbl">Consultation Revenue</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: RESOURCE ALLOCATION (BED & BLOOD UPDATE) -->
+      <section id="tab-admin-resources" class="tab-content">
+        <h2>Update Bed & Blood Bank Reserves</h2>
+        <div class="glass-card" style="max-width: 500px; margin-top: 1rem;">
+          <form onsubmit="handleResourceUpdate(event)">
+            <div class="form-group"><label>Emergency ICU Beds Available</label><input type="number" id="updateIcuBeds" class="form-control" required value="4"></div>
+            <div class="form-group"><label>O Negative Blood Units</label><input type="number" id="updateONegBlood" class="form-control" required value="8"></div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Update Hospital Stock</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ADMIN: DOCTOR APPROVALS -->
+      <section id="tab-admin-doctors" class="tab-content">
+        <h2>Pending Doctor Approvals</h2>
+        <div class="glass-card" style="margin-top: 1rem;">
+          <table class="custom-table">
+            <thead><tr><th>Doctor Name</th><th>Email</th><th>Specialization</th><th>Action</th></tr></thead>
+            <tbody id="pendingDocsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast">Message</div>
+
+<script>
+  let isLogin = true;
+  let currentUser = null;
+
+  function toggleAuthMode(mode) {
+    isLogin = mode === 'login';
+    document.getElementById('nameGroup').style.display = isLogin ? 'none' : 'flex';
+    document.getElementById('tabBtnLogin').classList.toggle('active', isLogin);
+    document.getElementById('tabBtnRegister').classList.toggle('active', !isLogin);
+    document.getElementById('authSubmitBtn').innerText = isLogin ? 'Login' : 'Register';
+  }
+
+  function toggleDoctorField(role) {
+    document.getElementById('specGroup').style.display = (role === 'doctor' && !isLogin) ? 'flex' : 'none';
+  }
+
+  async function handleAuth(e) {
+    e.preventDefault();
+    const email = document.getElementById('authEmail').value;
+    const password = document.getElementById('authPassword').value;
+    const role = document.getElementById('authRole').value;
+    const name = document.getElementById('authName').value;
+    const specialization = document.getElementById('authSpec').value;
+
+    const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
+    const bodyData = isLogin ? { email, password } : { name, email, password, role, specialization };
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bodyData)
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.message);
+
+    showToast(data.message || 'Success!');
+    if (isLogin) {
+      currentUser = data.user;
+      loadUserPortal(currentUser);
+    } else {
+      toggleAuthMode('login');
+    }
+  }
+
+  function loadUserPortal(user) {
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('profile-name').innerText = user.name;
+    document.getElementById('currentRoleLabel').innerText = user.role.toUpperCase() + ' MODE';
+
+    document.getElementById('menu-patient').style.display = user.role === 'patient' ? 'block' : 'none';
+    document.getElementById('menu-doctor').style.display = user.role === 'doctor' ? 'block' : 'none';
+    document.getElementById('menu-admin').style.display = user.role === 'admin' ? 'block' : 'none';
+
+    if (user.role === 'patient') {
+      showTab('tab-dashboard');
+      fetchResources();
+      fetchApprovedDoctors();
+      fetchQueue();
+    } else if (user.role === 'doctor') {
+      showTab('tab-doc-queue');
+      fetchDocQueue();
+      fetchPharmacy();
+    } else if (user.role === 'admin') {
+      showTab('tab-admin-analytics');
+      fetchAdminAnalytics();
+      fetchPendingDoctors();
+    }
+  }
+
+  async function fetchApprovedDoctors() {
+    const res = await fetch('/api/doctors');
+    const docs = await res.json();
+    const select = document.getElementById('bookDoctor');
+    select.innerHTML = docs.length ? '' : '<option>No Approved Doctors Available</option>';
+    docs.forEach(d => select.innerHTML += `<option value="${d._id}">${d.name} (${d.specialization})</option>`);
+  }
+
+  async function handleBookAppt(e) {
+    e.preventDefault();
+    const docSelect = document.getElementById('bookDoctor');
+    const doctorName = docSelect.options[docSelect.selectedIndex].text;
+    const bodyData = {
+      patientId: currentUser._id,
+      patientName: currentUser.name,
+      doctorId: docSelect.value,
+      doctorName: doctorName,
+      department: 'General',
+      date: document.getElementById('bookDate').value,
+      slot: document.getElementById('bookSlot').value,
+      priority: document.getElementById('bookPriority').value
+    };
+
+    const res = await fetch('/api/appointments/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyData) });
+    const data = await res.json();
+    showToast(data.message);
+    fetchQueue();
+  }
+
+  async function fetchQueue() {
+    const res = await fetch('/api/appointments/queue');
+    const queue = await res.json();
+    document.getElementById('queueBody').innerHTML = queue.map(q => `
+      <tr>
+        <td><strong>#${q.tokenNumber}</strong></td>
+        <td>${q.patientName}</td>
+        <td>${q.doctorName}</td>
+        <td><span class="badge ${q.priority.includes('Emergency')?'badge-emergency':'badge-normal'}">${q.priority}</span></td>
+        <td><span class="badge ${q.status === 'In Consultation' ? 'badge-calling' : 'badge-normal'}">${q.status === 'In Consultation' ? '🔔 Dr. Calling You Now!' : q.status}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  async function fetchDocQueue() {
+    const res = await fetch('/api/appointments/queue');
+    const queue = await res.json();
+    document.getElementById('docQueueBody').innerHTML = queue.map(q => `
+      <tr>
+        <td><strong>#${q.tokenNumber}</strong></td>
+        <td>${q.patientName}</td>
+        <td><span class="badge badge-normal">${q.priority}</span></td>
+        <td><span class="badge badge-success">${q.status}</span></td>
+        <td><button class="btn btn-warning" style="padding:4px 8px;" onclick="callPatient('${q._id}')">Call Patient</button></td>
+      </tr>
+    `).join('');
+  }
+
+  async function callPatient(id) {
+    await fetch(`/api/appointments/call/${id}`, { method: 'PUT' });
+    showToast('Patient Called!');
+    fetchDocQueue();
+  }
+
+  async function handlePrescribe(e) {
+    e.preventDefault();
+    const bodyData = {
+      patientName: document.getElementById('prescPatient').value,
+      doctorName: currentUser.name,
+      medicines: document.getElementById('prescMeds').value,
+      notes: document.getElementById('prescNotes').value
+    };
+    const res = await fetch('/api/prescriptions', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(bodyData) });
+    const data = await res.json();
+    showToast(data.message);
+  }
+
+  async function fetchPharmacy() {
+    const res = await fetch('/api/resources');
+    const data = await res.json();
+    if (data && data.pharmacy) {
+      document.getElementById('docPharmacyBody').innerHTML = data.pharmacy.map(p => `
+        <tr><td>${p.name}</td><td>${p.category}</td><td><strong>${p.stock} units</strong></td></tr>
+      `).join('');
+    }
+  }
+
+  async function handleClaim(e) {
+    e.preventDefault();
+    const bodyData = {
+      patientId: currentUser._id,
+      patientName: currentUser.name,
+      provider: document.getElementById('claimProvider').value,
+      policyNumber: document.getElementById('claimPolicy').value,
+      amount: document.getElementById('claimAmount').value
+    };
+    const res = await fetch('/api/insurance/claim', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(bodyData) });
+    const data = await res.json();
+    showToast(data.message);
+  }
+
+  async function handleFeedback(e) {
+    e.preventDefault();
+    const bodyData = {
+      patientName: currentUser.name,
+      doctorName: document.getElementById('fbDoc').value,
+      rating: document.getElementById('fbRating').value,
+      comments: document.getElementById('fbComments').value
+    };
+    const res = await fetch('/api/feedback', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(bodyData) });
+    const data = await res.json();
+    showToast(data.message);
+  }
+
+  async function fetchResources() {
+    const res = await fetch('/api/resources');
+    const data = await res.json();
+    if(data) {
+      document.getElementById('dashBeds').innerText = `${data.beds[0].available} Beds`;
+      document.getElementById('dashBlood').innerText = `${data.bloodBank[1].units} Units`;
+    }
+  }
+
+  async function handleResourceUpdate(e) {
+    e.preventDefault();
+    const bodyData = {
+      beds: [{ ward: 'Emergency ICU', available: document.getElementById('updateIcuBeds').value, status: 'Critical' }],
+      bloodBank: [{ group: 'O Negative (O-)', units: document.getElementById('updateONegBlood').value, availability: 'Updated' }]
+    };
+    const res = await fetch('/api/admin/resources/update', { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(bodyData) });
+    const data = await res.json();
+    showToast(data.message);
+  }
+
+  async function fetchAdminAnalytics() {
+    const res = await fetch('/api/admin/analytics');
+    const data = await res.json();
+    document.getElementById('analyticsPatients').innerText = data.totalPatients;
+    document.getElementById('analyticsRevenue').innerText = `₹${data.revenue}`;
+  }
+
+  async function fetchPendingDoctors() {
+    const res = await fetch('/api/admin/pending-doctors');
+    const docs = await res.json();
+    document.getElementById('pendingDocsBody').innerHTML = docs.length ? docs.map(d=>`
+      <tr>
+        <td>${d.name}</td><td>${d.email}</td><td>${d.specialization}</td>
+        <td><button class="btn btn-success" style="padding:4px 8px;" onclick="approveDoc('${d._id}')">Approve</button></td>
+      </tr>
+    `).join('') : '<tr><td colspan="4">No Pending Approvals</td></tr>';
+  }
+
+  async function approveDoc(id) {
+    await fetch(`/api/admin/approve-doctor/${id}`, { method: 'PUT' });
+    showToast('Doctor Approved!');
+    fetchPendingDoctors();
+  }
+
+  function showTab(tabId, el) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    if(el) el.classList.add('active');
+  }
+
+  function logout() { location.reload(); }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg; t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+</script>
+</body>
+</html>
