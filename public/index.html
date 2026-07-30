@@ -7,6 +7,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
+  <!-- Client Side PDF Export Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <style>
     :root {
       --bg-dark: #070a12;
@@ -80,6 +83,16 @@
     .badge-emergency { background: rgba(255, 0, 85, 0.2); color: var(--accent-danger); border: 1px solid var(--accent-danger); }
     .badge-normal { background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan); border: 1px solid var(--accent-cyan); }
     .badge-calling { background: rgba(255, 183, 3, 0.25); color: var(--accent-warning); border: 1px solid var(--accent-warning); animation: pulse 1s infinite alternate; }
+
+    /* Printable Prescription Formatting */
+    .prescription-printable {
+      background: #ffffff;
+      color: #111;
+      padding: 30px;
+      border-radius: 12px;
+      margin-top: 15px;
+    }
+    .prescription-printable h3 { color: #007bff; border-bottom: 2px solid #007bff; padding-bottom: 5px; margin-bottom: 15px; }
 
     @keyframes pulse { from { opacity: 0.6; } to { opacity: 1; } }
     #toast { position: fixed; bottom: 30px; right: 30px; background: var(--accent-cyan); color: #000; padding: 14px 24px; border-radius: 14px; font-weight: 700; display: none; z-index: 2000; }
@@ -155,6 +168,7 @@
           <li><button class="nav-btn active" onclick="showTab('tab-dashboard', this)"><i class="fa-solid fa-chart-pie"></i> Dashboard</button></li>
           <li><button class="nav-btn" onclick="showTab('tab-book', this)"><i class="fa-solid fa-calendar-plus"></i> Book Appointment</button></li>
           <li><button class="nav-btn" onclick="showTab('tab-queue', this)"><i class="fa-solid fa-users-rectangle"></i> Live Queue Tracker</button></li>
+          <li><button class="nav-btn" onclick="showTab('tab-patient-prescriptions', this)"><i class="fa-solid fa-file-prescription"></i> My Prescriptions</button></li>
           <li><button class="nav-btn" onclick="showTab('tab-insurance', this)"><i class="fa-solid fa-shield-halved"></i> Insurance Claim</button></li>
           <li><button class="nav-btn" onclick="showTab('tab-feedback', this)"><i class="fa-solid fa-star"></i> Feedback & Rating</button></li>
         </ul>
@@ -241,6 +255,14 @@
         </div>
       </section>
 
+      <!-- PATIENT PRESCRIPTION VIEW & DOWNLOAD -->
+      <section id="tab-patient-prescriptions" class="tab-content">
+        <h2>My Medical Prescriptions</h2>
+        <div id="patientPrescriptionList" style="margin-top: 1rem;">
+          <!-- Prescriptions will dynamically render here -->
+        </div>
+      </section>
+
       <!-- INSURANCE CLAIM -->
       <section id="tab-insurance" class="tab-content">
         <h2>Submit Cashless Insurance Claim</h2>
@@ -284,7 +306,7 @@
         <div class="glass-card" style="max-width: 600px; margin-top: 1rem;">
           <form onsubmit="handlePrescribe(event)">
             <div class="form-group"><label>Patient Name</label><input type="text" id="prescPatient" class="form-control" required placeholder="Patient Full Name"></div>
-            <div class="form-group"><label>Medicines & Dosage</label><textarea id="prescMeds" class="form-control" rows="3" required placeholder="1. Paracetamol 650mg - 1-0-1 (3 Days)"></textarea></div>
+            <div class="form-group"><label>Medicines & Dosage</label><textarea id="prescMeds" class="form-control" rows="3" required placeholder="Paracetamol500mg-1-0-1(5 days)"></textarea></div>
             <div class="form-group"><label>Special Notes</label><input type="text" id="prescNotes" class="form-control" placeholder="Take after food"></div>
             <button type="submit" class="btn btn-success" style="width: 100%; justify-content: center;">Save Prescription</button>
           </form>
@@ -404,6 +426,7 @@
       fetchResources();
       fetchApprovedDoctors();
       fetchQueue();
+      fetchPatientPrescriptions();
     } else if (user.role === 'doctor') {
       showTab('tab-doc-queue');
       fetchDocQueue();
@@ -428,8 +451,8 @@
     const docSelect = document.getElementById('bookDoctor');
     const doctorName = docSelect.options[docSelect.selectedIndex].text;
     const bodyData = {
-      patientId: currentUser._id,
-      patientName: currentUser.name,
+      patientId: currentUser ? currentUser._id : 'temp_id',
+      patientName: currentUser ? currentUser.name : 'Patient',
       doctorId: docSelect.value,
       doctorName: doctorName,
       department: 'General',
@@ -458,6 +481,52 @@
     `).join('');
   }
 
+  /* PATIENT PRESCRIPTION FETCH & DOWNLOAD LOGIC */
+  async function fetchPatientPrescriptions() {
+    try {
+      const res = await fetch('/api/prescriptions');
+      const prescriptions = await res.json();
+      const container = document.getElementById('patientPrescriptionList');
+
+      if (!prescriptions || prescriptions.length === 0) {
+        container.innerHTML = `<div class="glass-card"><p>No prescriptions found.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = prescriptions.map((p, index) => `
+        <div class="glass-card">
+          <div id="presc-card-${index}" class="prescription-printable">
+            <h3>HealthCare+ Medical Prescription</h3>
+            <p><strong>Doctor Name:</strong> ${p.doctorName || 'Dr. Yaazhisai'}</p>
+            <p><strong>Patient Name:</strong> ${p.patientName}</p>
+            <p><strong>Date:</strong> ${new Date(p.date || Date.now()).toLocaleDateString()}</p>
+            <hr style="margin: 10px 0;">
+            <p><strong>Medicines & Dosage:</strong></p>
+            <p style="white-space: pre-line; background: #f8f9fa; padding: 10px; border-radius: 5px; color: #333;">${p.medicines}</p>
+            ${p.notes ? `<p style="margin-top:10px;"><strong>Special Notes:</strong> ${p.notes}</p>` : ''}
+          </div>
+          <button class="btn btn-primary" style="margin-top: 15px;" onclick="downloadPDF('presc-card-${index}', '${p.patientName}_Prescription.pdf')">
+            <i class="fa-solid fa-file-pdf"></i> Download PDF
+          </button>
+        </div>
+      `).join('');
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function downloadPDF(elementId, fileName) {
+    const element = document.getElementById(elementId);
+    const opt = {
+      margin:       10,
+      filename:     fileName || 'Prescription.pdf',
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2 },
+      jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(element).save();
+  }
+
   async function fetchDocQueue() {
     const res = await fetch('/api/appointments/queue');
     const queue = await res.json();
@@ -478,17 +547,34 @@
     fetchDocQueue();
   }
 
+  /* REVISED WRITE & SAVE PRESCRIPTION FUNCTION */
   async function handlePrescribe(e) {
     e.preventDefault();
     const bodyData = {
       patientName: document.getElementById('prescPatient').value,
-      doctorName: currentUser.name,
+      doctorName: currentUser ? currentUser.name : 'Dr. Yaazhisai',
       medicines: document.getElementById('prescMeds').value,
       notes: document.getElementById('prescNotes').value
     };
-    const res = await fetch('/api/prescriptions', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(bodyData) });
-    const data = await res.json();
-    showToast(data.message);
+
+    try {
+      const res = await fetch('/api/prescriptions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyData)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Error saving prescription');
+
+      showToast('Prescription Saved Successfully!');
+
+      // Clear input fields after save
+      document.getElementById('prescPatient').value = '';
+      document.getElementById('prescMeds').value = '';
+      document.getElementById('prescNotes').value = '';
+    } catch (err) {
+      showToast(err.message);
+    }
   }
 
   async function fetchPharmacy() {
@@ -504,8 +590,8 @@
   async function handleClaim(e) {
     e.preventDefault();
     const bodyData = {
-      patientId: currentUser._id,
-      patientName: currentUser.name,
+      patientId: currentUser ? currentUser._id : 'temp_id',
+      patientName: currentUser ? currentUser.name : 'Patient',
       provider: document.getElementById('claimProvider').value,
       policyNumber: document.getElementById('claimPolicy').value,
       amount: document.getElementById('claimAmount').value
@@ -518,7 +604,7 @@
   async function handleFeedback(e) {
     e.preventDefault();
     const bodyData = {
-      patientName: currentUser.name,
+      patientName: currentUser ? currentUser.name : 'Patient',
       doctorName: document.getElementById('fbDoc').value,
       rating: document.getElementById('fbRating').value,
       comments: document.getElementById('fbComments').value
@@ -531,7 +617,7 @@
   async function fetchResources() {
     const res = await fetch('/api/resources');
     const data = await res.json();
-    if(data) {
+    if(data && data.beds && data.bloodBank) {
       document.getElementById('dashBeds').innerText = `${data.beds[0].available} Beds`;
       document.getElementById('dashBlood').innerText = `${data.bloodBank[1].units} Units`;
     }
