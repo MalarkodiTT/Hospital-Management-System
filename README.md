@@ -71,4 +71,31 @@ healthcare-app/
 ├── package-lock.json         # Locked Dependency Versions
 └── server.js                 # Express Application & REST Endpoints
 
+⚙️ Setup, Installation & Environment Variables
+Prerequisites
+Node.js: v16.x or higher
 
+MongoDB Atlas Account: Connection URL string
+
+Git: Installed on your system
+
+1. Clone the Repository
+Bash
+git clone [https://github.com/YOUR_USERNAME/healthcare-app.git](https://github.com/YOUR_USERNAME/healthcare-app.git)
+cd healthcare-app
+2. Install Project Dependencies
+Bash
+npm install
+3. Configure Environment Variables
+Create a file named .env in the root directory and add:
+
+Code snippet
+PORT=5000
+MONGO_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_super_secret_jwt_key_12345
+Note: Never commit the .env file to GitHub. Ensure .env is inside .gitignore.
+
+4. Run Server
+Bash
+node server.js
+Open browser: http://localhost:5000
